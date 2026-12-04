@@ -2,11 +2,11 @@
 
 用 Python 回测币安现货与永续合约，在 K 线上复盘每一笔交易。点一次开仓标记，就能查到哪根 K 线触发了信号、策略当时看到了什么、两条腿各以什么价格成交，以及最后赚亏来自哪里。
 
-**[打开 HTML 阅读仓库](docs/reader.html?raw=1)** · **[进入 docs/ 文档中心](docs/)** · [快速开始](#快速开始)
+**[在线打开交互式仓库读本](https://gry1024.github.io/crypto-arbitrage/reader.html)** · **[进入 docs/ 文档中心](docs/)** · [快速开始](#快速开始)
 
-在 GitHub 点上方链接下载 HTML，双击即可离线浏览。展开 `cryptolab/` 看文件职责，或打开「专题文章」，沿着一笔交易从策略信号读到 K 线回放。
+展开 `cryptolab/` 可以查看各文件的职责。点下图直接进入回测模块关系图，沿着一笔交易从策略信号读到 K 线回放。
 
-[![源码读本实录：展开仓库架构网络，从模块关系图进入双腿成交与逐笔账本的源码](docs/figures/architecture.gif)](docs/reader.html?raw=1)
+[![源码读本实录：展开仓库架构网络，从模块关系图进入双腿成交与逐笔账本的源码](docs/figures/architecture.gif)](https://gry1024.github.io/crypto-arbitrage/reader.html#chapter=01)
 
 **docs/ 阅读入口**　[研究计划](docs/加密货币期现套利研究计划.md) · [文献梳理](docs/策略构建思路及文献梳理.md) · [论文复现报告](docs/论文复现报告.md) · [回测框架指南](docs/回测框架指南.md)
 

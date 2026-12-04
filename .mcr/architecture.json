@@ -455,6 +455,14 @@
     "docs/figures/architecture.gif": {
       "zh": "从实际源码读本录制，展示目录、模块数据流以及进入源码的位置。",
       "en": "Recorded in the real reader to show the repository map, runtime relationships and source navigation."
+    },
+    "docs/index.html": {
+      "zh": "将项目网站首页转到交互读本，同时保留章节或源码的定位链接。",
+      "en": "Opens the interactive reader from the project homepage and preserves chapter and source links."
+    },
+    "docs/.nojekyll": {
+      "zh": "让 GitHub Pages 原样提供读本及示例报告。",
+      "en": "Tells GitHub Pages to serve the reader and sample report as authored."
     }
   }
 }
