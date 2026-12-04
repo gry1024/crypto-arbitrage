@@ -1,0 +1,8 @@
+{
+  "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"],
+  "start": "2024-12-01", "end": "2024-12-03",
+  "data": "../examples/market", "strategy": "../examples/replay_fixture.py",
+  "parameters": {"entry": 12, "exit": 116, "cycle": 144},
+  "capital": 100000, "gross_fraction": 0.9,
+  "costs": {"spot_fee_bp": 10, "perp_fee_bp": 5, "half_spread_bp": 0.5, "slippage_bp": 1, "short_borrow_apr": 0.05}
+}

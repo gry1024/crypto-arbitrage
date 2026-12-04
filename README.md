@@ -1,43 +1,52 @@
 # 加密套利
 
-在币安上买入 BTC 现货，同时卖出等量的 BTC 永续合约，如果两边价格都上涨，这笔交易怎样赚钱？我们用逐小时行情和资金费结算记录，复现论文 *Fundamentals of Perpetual Futures* 的期现套利策略，分别算出价差、资金费和佣金对账户收益的贡献。
+用 Python 回测币安现货与永续合约，在 K 线上复盘每一笔交易。点一次开仓标记，就能查到哪根 K 线触发了信号、策略当时看到了什么、两条腿各以什么价格成交，以及最后赚亏来自哪里。
 
-**[在线阅读复现报告](docs/论文复现报告.md)** · [下载图文 PDF](docs/论文复现报告.pdf) · [查看回测代码](replication/engine.py)
+**[快速开始](#快速开始)** · [下载示例报告](docs/示例回测报告.html?raw=1) · [接入自己的策略](docs/回测框架指南.md#接入策略) · [研究计划](docs/加密货币期现套利研究计划.md) · [论文复现报告](docs/论文复现报告.md)
 
-## 看一笔交易
+![回测工作台实录：在 BTC 现货与永续 K 线间切换，查看决策、两腿成交与单笔损益](docs/figures/replay.gif)
 
-2021 年 1 月 2 日至 4 日，BTC 永续相对现货的溢价从 **75.34 USDT** 降到 **−6.49 USDT**。策略在这 49 小时内一直持有现货、做空永续，按开仓前账户权益计，价差收窄赚了 **0.130%**，六次资金费结算收入 **0.472%**，开平仓佣金支出 **0.083%**，净收益为 **0.519%**。
+## 快速开始
 
-![一笔 BTC 交易的 49 小时。左图标出开仓和平仓信号，右图拆出价差、资金费、佣金和净收益。](docs/figures/btc-trade.png)
-
-## 论文复现与课程研究
-
-| | 论文复现 · 已完成主要检验 | 课程研究 · 已制定计划 |
-|---|---|---|
-| 币种 | BTC、ETH、BNB、DOGE、ADA | BTC、ETH、SOL、XRP |
-| 行情与区间 | 各币种自 2020 年起至 2024-03-11，1 小时 | 2024–2025 年，5 分钟。回测取 2024 年底至 2025 年 10 月底 |
-| 研究问题 | 固定和滚动开平仓阈值在四档手续费下表现如何？ | 计入两腿的佣金、买卖价差与滑点后，策略在哪些市场环境下仍有收益？ |
-
-在论文的高费率、固定阈值双向回测中，五币年化净收益为 **5.70%–22.65%**。差异最大的是风险估计。BTC 年化波动率在原文为 **3.55%**，复现为 **1.42%**，相应夏普比率为 **1.80** 和 **4.01**。报告第 7 节列出了改用下一根开盘价成交、单独估值和计入融资后的结果。[原文与复现逐项对照](replication/results/paper_comparison.csv)
-
-| 想了解什么 | 从哪里看 |
-|---|---|
-| 策略的理论依据、作者怎样设计交易 | [核心论文笔记与相关文献](docs/策略构建思路及文献梳理.md) · [英文原文](文献/Fundamentals-of-Perpetual-Futures-v6.pdf) · [中文译本](文献/永续合约基础-中文译本-v6.pdf) |
-| 币种选择、数据需求与课程评分要求 | [研究计划](docs/加密货币期现套利研究计划.md) · [币安数据类型与体积](data/Binance数据类型及体积统计.md) · [作业原题](高频数据分析大作业题目.docx) |
-| 单个币种、年份或费率档的结果 | [完整绩效表](replication/results/performance.csv) · [原文 15 图对照图册](replication/results/figures.pdf) |
-
-## 在本地复算
-
-用 Python 3.11，并安装 Poppler 的 `pdftotext`（Ubuntu 软件包 `poppler-utils`，macOS 软件包 `poppler`）。复现所需的行情、资金费和利率输入已随仓库提供，约 7 MiB。以下命令适用于 macOS 和 Linux。
+在仓库根目录运行以下命令。推荐 Python 3.11。演示所需的两天行情与图表库已随仓库提供，安装依赖后可离线运行。
 
 ```bash
 git clone https://github.com/gry1024/crypto-arbitrage.git
-cd crypto-arbitrage/replication
-python3.11 -m venv .venv
+cd crypto-arbitrage
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m unittest -v test_replication
-python run.py
+python -m pip install -e .
+python -m cryptolab demo
 ```
 
-运行结束后，在 `replication/results/` 查看各币种绩效、逐月阈值和逐小时账本。数据字段、成交顺序、年化方法和原文表号均可在复现说明中查到。[复现说明](replication/README.md)
+浏览器会打开本地回放页。试着在 **BTCUSDT** 交易明细中打开第一笔，再点「定位信号」。这笔演示交易在 **2024-12-01 01:05 UTC** 执行。切到永续图，可以看到同一时刻另一条腿的卖单。点右上角「下载报告」即可把含净值图、回撤、逐笔数据的 HTML 发给同学。
+
+**演示用的交易由预设时刻触发**，方便核对成交与账本。课程配置默认空仓，团队成员可各自接入规则。
+
+## 在课程样本上回测
+
+```bash
+python -m cryptolab run configs/course.json --fetch --out runs/course-v1
+python -m cryptolab view runs/course-v1
+```
+
+这会获取并校验币安月包，按 UTC 对齐两腿行情与资金费，回测 **BTC、ETH、SOL、XRP** 从 2024 年 12 月 1 日至 2025 年 10 月 31 日的 5 分钟样本，并生成报告。四币合计 **385,920 根配对 K 线**。后续运行复用本地缓存。每次回测写入独立目录，省略 `--out` 时自动按时间命名。
+
+| 你想做什么 | 入口 |
+|---|---|
+| 写自己的开平仓规则 | 复制 [空仓策略模板](examples/flat.py)，在 [配置](configs/course.json) 中设置策略文件与参数。每根 K 线返回目标方向、原因、指标快照 |
+| 查某一时刻为什么持仓或空仓 | 在回放中选币种和现货／永续，点击 K 线或输入 UTC 时间。从「全期」可下钻到 5 分钟 |
+| 核对某笔盈亏 | 在「交易明细」点「复盘」，逐项查看价差、资金费、双腿佣金、滑点与借币支出 |
+| 比较两次研究结果 | 打开各自的 `report.html`，或读取 `summary.json`、`trades.csv` 和 `equity.csv`。配置和输入指纹保存在 `manifest.json` |
+
+## 代码与研究资料
+
+| 目录 | 内容 |
+|---|---|
+| [cryptolab/](cryptolab/) | 币安归档读取、共用市场时钟、事件分发、双腿成交与账户、报告、K 线回放 |
+| [configs/](configs/) · [examples/](examples/) | 课程与演示配置、可复制的策略、两天真实行情 |
+| [框架指南](docs/回测框架指南.md) | 配置字段、策略协议、成交假设、数据口径、报告字段和扩展方式 |
+| [研究计划](docs/加密货币期现套利研究计划.md) · [文献梳理](docs/策略构建思路及文献梳理.md) | 课程目标、数据分析任务、资金费与期现套利的理论依据 |
+| [replication/](replication/) · [复现报告 PDF](docs/论文复现报告.pdf) | *Fundamentals of Perpetual Futures* 的独立小时级复现，含原文对照、输入数据、源码及结果 |
+
+课程研究使用 5 分钟行情。论文复现沿用作者截至 2024 年 3 月的小时样本，完整步骤见[论文复现说明](replication/README.md)。回放图表使用 [TradingView Lightweight Charts™](https://github.com/tradingview/lightweight-charts)。

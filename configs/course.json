@@ -1,0 +1,7 @@
+{
+  "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"],
+  "start": "2024-12-01", "end": "2025-11-01",
+  "data": "../.cache/binance", "strategy": "../examples/flat.py", "parameters": {},
+  "capital": 100000, "gross_fraction": 0.9,
+  "costs": {"spot_fee_bp": 10, "perp_fee_bp": 5, "half_spread_bp": 0.5, "slippage_bp": 1, "short_borrow_apr": 0.05}
+}

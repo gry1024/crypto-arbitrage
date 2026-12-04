@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>加密套利 · 回测回放</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/vendor/lightweight-charts.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"
+        ><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span
+        >加密套利</a
+      ><span class="divider"></span><span>回测工作台</span
+      ><a class="export" href="/export/report.html" download>↓ 下载报告</a>
+    </header>
+    <main>
+      <section class="title">
+        <div>
+          <h1>策略回放</h1>
+          <p id="period"></p>
+        </div>
+        <div class="strategy"><small>策略文件</small><b id="plugin"></b></div>
+      </section>
+      <div id="error" role="alert"></div>
+      <section class="metrics" aria-label="组合绩效" id="metrics"></section>
+      <div class="workspace">
+        <section class="panel plot">
+          <div class="toolbar">
+            <div class="selectors">
+              <select id="symbol" aria-label="交易对"></select
+              ><select id="leg" aria-label="市场">
+                <option value="spot">现货</option>
+                <option value="perp">永续</option>
+              </select>
+            </div>
+            <div class="ranges" id="ranges">
+              <button data-days="0.25">6 小时</button
+              ><button data-days="1">1 天</button
+              ><button data-days="7">7 天</button
+              ><button data-days="0">全期</button>
+            </div>
+          </div>
+          <div class="plotmeta">
+            <b id="chart-title">K 线</b><span id="interval"></span
+            ><span class="key signal">● 信号</span
+            ><span class="key buy">▲ 买入</span
+            ><span class="key sell">▼ 卖出</span>
+          </div>
+          <div id="chart" aria-label="可缩放、平移和点选的 K 线图"></div>
+          <div class="transport">
+            <button id="back" aria-label="上一时间窗口">‹</button
+            ><button id="forward" aria-label="下一时间窗口">›</button
+            ><label
+              >跳至
+              <input
+                id="jump"
+                type="datetime-local"
+                step="300"
+                aria-label="跳至 UTC 时间" /></label
+            ><button id="go">定位</button><span>UTC</span
+            ><a
+              href="https://www.tradingview.com/"
+              target="_blank"
+              rel="noreferrer"
+              >TradingView</a
+            >
+          </div>
+        </section>
+        <aside class="panel inspect">
+          <h2>决策与执行</h2>
+          <div id="inspect" aria-live="polite"></div>
+        </aside>
+      </div>
+      <section class="panel history">
+        <div class="sectionhead">
+          <h2>交易明细 <span id="count"></span></h2>
+          <a href="/export/trades.csv" download>导出 CSV ↓</a>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>交易</th>
+                <th>现货方向</th>
+                <th>开仓时间 · UTC</th>
+                <th>持有</th>
+                <th>资金费</th>
+                <th>佣金</th>
+                <th>净损益 · USDT</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="trades"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button id="prev">上一页</button><span id="page"></span
+          ><button id="next">下一页</button>
+        </div>
+      </section>
+      <section id="trade-panel" class="panel tradeview" hidden>
+        <div class="sectionhead">
+          <h2 id="trade-title">逐笔复盘</h2>
+          <button id="hide-trade">收起</button>
+        </div>
+        <div id="trade-detail"></div>
+      </section>
+    </main>
+  </body>
+</html>
