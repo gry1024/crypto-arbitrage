@@ -1,0 +1,88 @@
+{
+  "file": "replication/run.py",
+  "language": "python",
+  "note_zh": "main 从输入面板循环五币、方向、费率和阈值规则，再调用 compare 与 plot。",
+  "note_en": "main iterates assets, directions, fees and rules, then calls the table comparison and figure builder.",
+  "blocks": [
+    {
+      "start": 1,
+      "summary_zh": "为论文规格准备输入",
+      "summary_en": "Prepare inputs for the paper specifications",
+      "lines": [
+        {
+          "n": 11,
+          "end": 21,
+          "zh": "先核对理论恒等式，准备行情和论文外部输入，再创建表图的输出目录。save 为各张 CSV 统一列输出精度。",
+          "en": "Verify the theoretical identities and prepare market and external inputs before creating the output directory. save sets a common CSV precision."
+        },
+        {
+          "n": 22,
+          "end": 31,
+          "zh": "Aave 与替代利率分别构造，外部周因子按对应的年周索引。各币小时面板按原论文起点装载。",
+          "en": "Build the Aave and alternative rate inputs, index factors by their year-week, and load hourly panels from each asset’s paper start."
+        },
+        {
+          "n": 32,
+          "end": 47,
+          "zh": "describe 提供样本覆盖、分布、日频面板和回归结果；费率表另用理论界函数计算。",
+          "en": "describe returns sample coverage, moments, daily panels and regressions. The fee table separately computes the theoretical bounds."
+        }
+      ],
+      "end": 47
+    },
+    {
+      "start": 48,
+      "summary_zh": "以相同输入对照规则与原文表格",
+      "summary_en": "Compare rules and published tables on shared inputs",
+      "lines": [
+        {
+          "n": 48,
+          "end": 57,
+          "zh": "每个币种复算固定与滚动规则，每种费率都做双向，高费率再增加只做多现货。",
+          "en": "Run fixed and rolling rules for each asset. All tiers trade both ways and the high tier also includes a long-spot-only run."
+        },
+        {
+          "n": 58,
+          "end": 67,
+          "zh": "先算全样本，再按年份从同一账本算统计量。周因子 Alpha 只在全样本那一行估计。",
+          "en": "Compute full-sample and annual statistics from the same ledger, adding weekly factor alpha only to the full-sample row."
+        },
+        {
+          "n": 68,
+          "end": 77,
+          "zh": "月度训练起止、阈值与策略键一起存档。只有高费率双向规格再保存完整逐小时审计账本。",
+          "en": "Keep training dates and thresholds with their specification keys. Full hourly ledgers are retained for unrestricted high-fee specifications."
+        },
+        {
+          "n": 78,
+          "end": 99,
+          "zh": "用下一根开盘、前日利率、计入融资、两腿分别估值或替代利率重跑，逐项观察模型假设对绩效的影响。",
+          "en": "Rerun with next-open execution, lagged rates, financing, separate leg marks or alternative rates to assess sensitivity."
+        },
+        {
+          "n": 100,
+          "end": 109,
+          "zh": "写绩效、阈值、敏感性与逐小时账本，然后 compare 对齐论文单元格，plot 重画图册。",
+          "en": "Write performance, thresholds, sensitivities and hourly ledgers before compare matches published cells and plot redraws the atlas."
+        }
+      ],
+      "end": 113
+    }
+  ],
+  "symbols": [
+    {
+      "name": "save",
+      "start": 11,
+      "end": 12,
+      "zh": "以统一数值格式把经验结果写入 CSV",
+      "en": "Writes empirical result rows to CSV with consistent numerical formatting"
+    },
+    {
+      "name": "main",
+      "start": 15,
+      "end": 109,
+      "zh": "按论文口径准备小时样本，跑参数组合并导出复现表格",
+      "en": "Prepares the hourly paper sample, runs the scenarios and exports replication tables"
+    }
+  ]
+}

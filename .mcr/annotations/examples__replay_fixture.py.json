@@ -1,0 +1,63 @@
+{
+  "file": "examples/replay_fixture.py",
+  "language": "python",
+  "note_zh": "用 K 线序号触发预定开平仓，并将观察到的基差记录为回放指标。",
+  "note_en": "Triggers scheduled targets by bar index and records the observed basis for replay.",
+  "blocks": [
+    {
+      "start": 1,
+      "summary_zh": "用时钟制造一笔可核对的演示成交",
+      "summary_en": "Make a predictable fill for the demo",
+      "lines": [
+        {
+          "n": 7,
+          "end": 10,
+          "zh": "开仓索引须早于平仓索引，二者都落在一个周期内。默认周期 144 根，即 12 小时。",
+          "en": "Both indices must fit within a cycle with entry before exit. The default 144 bars span twelve hours."
+        },
+        {
+          "n": 12,
+          "end": 15,
+          "zh": "零基序号对周期取余。默认第 12 根进入持有区间，第 116 根已经离开；两根收盘各产生一个目标变化。",
+          "en": "Take the zero-based index modulo the cycle. Defaults enter the holding interval at bar 12 and leave it at bar 116, producing a target change at each close."
+        },
+        {
+          "n": 16,
+          "end": 22,
+          "zh": "给开仓、平仓、维持仓位和等待四种情况分别留下理由。空仓时点也可在右侧检查器中解释。",
+          "en": "Entry, exit, hold and wait receive separate reasons so a flat candle remains inspectable."
+        },
+        {
+          "n": 23,
+          "end": 26,
+          "zh": "基差是永续相对现货的收盘溢价乘 10,000。它随决定一起记录供查看，而演示的开平仓仍由序号决定。",
+          "en": "The close premium of perpetual over spot is scaled by 10,000 into basis points. This observed indicator accompanies the decision while indices drive demo trades."
+        }
+      ],
+      "end": 26
+    }
+  ],
+  "symbols": [
+    {
+      "name": "Strategy",
+      "start": 6,
+      "end": 26,
+      "zh": "按固定周期制造可核对的演示交易",
+      "en": "Creates predictable demonstration trades on a fixed schedule"
+    },
+    {
+      "name": "Strategy.__init__",
+      "start": 7,
+      "end": 10,
+      "zh": "校验演示周期中的开仓、退出序号",
+      "en": "Validates the entry and exit offsets within the demo cycle"
+    },
+    {
+      "name": "Strategy.on_bar",
+      "start": 12,
+      "end": 26,
+      "zh": "用当前序号选目标方向，同时记录时间理由与基差",
+      "en": "Picks a target by bar index and records the timing reason and observed basis"
+    }
+  ]
+}

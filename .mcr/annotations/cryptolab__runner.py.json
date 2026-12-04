@@ -1,0 +1,73 @@
+{
+  "file": "cryptolab/runner.py",
+  "language": "python",
+  "note_zh": "run 校验配置、载入插件、为每个币对实例化策略，在临时目录完成账本和报告后发布整次运行。",
+  "note_en": "run validates the config, creates one rule instance per symbol, and publishes the staged ledger and report together.",
+  "blocks": [
+    {
+      "start": 1,
+      "summary_zh": "从配置装配运行",
+      "summary_en": "Assemble a run from its config",
+      "lines": [
+        {
+          "n": 16,
+          "end": 19,
+          "zh": "runner 将数据、撮合、事件与绩效计算接在一起。普通策略作者只通过配置文件选定输入和插件。",
+          "en": "The runner connects acquisition, execution, event dispatch and reporting. Strategy authors select the input and plug-in in the config."
+        },
+        {
+          "n": 22,
+          "end": 39,
+          "zh": "配置相对路径以 JSON 所在目录为起点，字段集合和时间窗先受校验，再加载数据。",
+          "en": "Resolve paths from the configuration directory and validate the field set and time window before loading data."
+        },
+        {
+          "n": 40,
+          "end": 48,
+          "zh": "检查初始资金与两腿合计仓位比例，读取插件文件中的 Strategy 类。每个币对稍后会创建自己的实例。",
+          "en": "Check initial capital and the gross allocation before loading the Strategy class. Each symbol later receives its own instance."
+        },
+        {
+          "n": 49,
+          "end": 57,
+          "zh": "目标目录须为新路径。按需补取行情后在同一父目录暂存本次结果，出错时临时内容会随上下文清理。",
+          "en": "Require a new destination, fetch missing data if requested and stage results in the same parent so failures clean up the temporary output."
+        },
+        {
+          "n": 58,
+          "end": 71,
+          "zh": "记录配置、引擎与策略指纹以及数值库版本，复制本次用到的插件源码供结果复核。",
+          "en": "Capture config, engine and strategy hashes and numerical-library versions, and keep the plug-in source with the result."
+        },
+        {
+          "n": 72,
+          "end": 78,
+          "zh": "创建三张审计表并订阅通配符。可选监听器与持久化监听器接收同一事件序列。",
+          "en": "Create the three audit tables and register the wildcard journal. An optional observer receives the same event stream."
+        },
+        {
+          "n": 79,
+          "end": 87,
+          "zh": "逐币读行情并保存输入文件哈希。为每个币对调用构造函数，避免策略的滚动计数互相影响。",
+          "en": "Load each market and retain input hashes. A distinct constructor call per symbol keeps rolling counters independent."
+        },
+        {
+          "n": 88,
+          "end": 102,
+          "zh": "replay 写账本，commit 后 export 核对并生成结果。只有整个过程成功，才将暂存目录转成最终目录。",
+          "en": "replay writes the ledger and export checks it after commit. The staged output becomes the final run only after the whole sequence succeeds."
+        }
+      ],
+      "end": 102
+    }
+  ],
+  "symbols": [
+    {
+      "name": "run",
+      "start": 22,
+      "end": 102,
+      "zh": "从配置装载行情和策略，执行回测并导出报告",
+      "en": "Loads data and plug-ins from configuration, runs replay and exports reports"
+    }
+  ]
+}

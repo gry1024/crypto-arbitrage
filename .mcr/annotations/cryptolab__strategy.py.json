@@ -1,0 +1,77 @@
+{
+  "file": "cryptolab/strategy.py",
+  "language": "python",
+  "note_zh": "Context 提供两腿已收盘行情、当前仓位与最近结算费率，Decision 带回目标方向、理由和指标。",
+  "note_en": "Context exposes closed paired candles, position and the last settled rate. Decision returns a target, reason and indicator snapshot.",
+  "blocks": [
+    {
+      "start": 1,
+      "summary_zh": "插件接收什么，交回什么",
+      "summary_en": "What the plug-in receives and returns",
+      "lines": [
+        {
+          "n": 7,
+          "end": 13,
+          "zh": "一条腿的一根已收盘 K 线固定为五个字段。Context 会提供两份 Candle，分别来自现货与永续。",
+          "en": "A closed candle carries five fields for one leg. Context supplies two such observations, one spot and one perpetual."
+        },
+        {
+          "n": 16,
+          "end": 25,
+          "zh": "close_time 是 UTC 秒级收盘时刻。position 和 equity 反映该时刻的子账户，首笔结算之前 last_funding_rate 可以为空。",
+          "en": "close_time is the UTC close in seconds. Position and equity describe the current sleeve, and last_funding_rate can be absent before the first settlement."
+        },
+        {
+          "n": 28,
+          "end": 32,
+          "zh": "方向交给撮合引擎，理由和指标进入逐根账本。每个实例通过 default_factory 拥有自己的指标字典。",
+          "en": "The target drives execution while reasons and indicators enter the per-bar ledger. Each decision receives its own default indicator dictionary."
+        },
+        {
+          "n": 35,
+          "end": 36,
+          "zh": "策略只需实现 on_bar。每根收盘收到 Context，返回 Decision，数据下载和两腿成交由框架负责。",
+          "en": "A rule implements on_bar, receiving Context at each close and returning Decision. The framework handles acquisition and paired execution."
+        }
+      ],
+      "end": 36
+    }
+  ],
+  "symbols": [
+    {
+      "name": "Candle",
+      "start": 8,
+      "end": 13,
+      "zh": "封装单条腿已收盘的开高低收与成交量",
+      "en": "Carries closed OHLCV for one leg"
+    },
+    {
+      "name": "Context",
+      "start": 17,
+      "end": 25,
+      "zh": "把同一时点的两腿、持仓、权益与已知费率交给规则",
+      "en": "Exposes both closed bars, position, equity and the observed rate"
+    },
+    {
+      "name": "Decision",
+      "start": 29,
+      "end": 32,
+      "zh": "把目标仓位、触发理由和指标快照交给引擎",
+      "en": "Returns the target, its reason and the indicator snapshot to the engine"
+    },
+    {
+      "name": "Strategy",
+      "start": 35,
+      "end": 36,
+      "zh": "描述策略插件与引擎的调用约定",
+      "en": "Defines the plug-in contract used by the engine"
+    },
+    {
+      "name": "Strategy.on_bar",
+      "start": 36,
+      "end": 36,
+      "zh": "每根收盘 K 线接收上下文并返回一个决定",
+      "en": "Takes one closed-bar context and returns a decision"
+    }
+  ]
+}

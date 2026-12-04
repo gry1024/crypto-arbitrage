@@ -1,0 +1,84 @@
+{
+  "file": "cryptolab/events.py",
+  "language": "python",
+  "note_zh": "EventEngine 依市场时间同步分发信号、成交和结算。journal 将事件字段写入 SQLite 供回放读取。",
+  "note_en": "EventEngine dispatches signals, fills and settlements in market-time order. journal persists their fields for replay.",
+  "blocks": [
+    {
+      "start": 1,
+      "summary_zh": "让事件能被回放定位",
+      "summary_en": "Make events addressable in replay",
+      "lines": [
+        {
+          "n": 8,
+          "end": 16,
+          "zh": "bar 是 K 线起点的秒，ms 是事件发生的毫秒。trade_id 定位交易，signal_bar 还能回到触发它的那根行情。",
+          "en": "bar identifies the candle in seconds and ms the event instant in milliseconds. trade_id links to the round trip and signal_bar to its originating candle."
+        },
+        {
+          "n": 19,
+          "end": 25,
+          "zh": "同类事件按订阅顺序保存回调。runner 注册通配符监听器，把每类事件送入同一账本。",
+          "en": "Callbacks are kept in registration order for each kind. The runner registers a wildcard listener to journal every kind."
+        },
+        {
+          "n": 27,
+          "end": 33,
+          "zh": "时间可以相等但不可倒退。先通知该事件类型的监听器，再通知通配符监听器；事件的处理在下一步市场时间之前完成。",
+          "en": "Equal timestamps are allowed but backwards time raises an error. Type-specific handlers run before wildcard handlers, synchronously before the clock advances."
+        },
+        {
+          "n": 36,
+          "end": 48,
+          "zh": "同一条 INSERT 写入启动、信号、成交和结算，变动字段进入 JSON。浏览器可按币对、K 线或交易号查回。",
+          "en": "One insert handles starts, signals, fills and settlements. Variable detail is JSON and can be retrieved by symbol, candle or trade."
+        }
+      ],
+      "end": 48
+    }
+  ],
+  "symbols": [
+    {
+      "name": "Event",
+      "start": 9,
+      "end": 16,
+      "zh": "为同一条记录保留市场时刻、K 线、交易编号和明细",
+      "en": "Carries the market timestamp, bar, trade ID and event details"
+    },
+    {
+      "name": "EventEngine",
+      "start": 19,
+      "end": 33,
+      "zh": "按市场时序向订阅者同步分发事件",
+      "en": "Delivers events synchronously in market-time order"
+    },
+    {
+      "name": "EventEngine.__init__",
+      "start": 20,
+      "end": 22,
+      "zh": "建立订阅表并初始化市场时钟检查",
+      "en": "Initializes the subscriptions and market-time check"
+    },
+    {
+      "name": "EventEngine.subscribe",
+      "start": 24,
+      "end": 25,
+      "zh": "把处理函数登记到指定事件类型或通配类型",
+      "en": "Registers a handler for a specific event kind or the wildcard"
+    },
+    {
+      "name": "EventEngine.emit",
+      "start": 27,
+      "end": 33,
+      "zh": "拒绝时钟倒退，依次通知专用和通配订阅者",
+      "en": "Rejects backward time and dispatches to specific then wildcard handlers"
+    },
+    {
+      "name": "journal",
+      "start": 36,
+      "end": 48,
+      "zh": "把事件写入 SQLite，供回放按时点查证",
+      "en": "Inserts an event into SQLite for time-based replay queries"
+    }
+  ]
+}

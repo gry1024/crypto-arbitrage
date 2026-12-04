@@ -1,0 +1,460 @@
+{
+  "summary": {
+    "zh": "沿一笔币安期现交易阅读 5 分钟行情、策略回调、双腿成交和回放账本。replication 目录另存论文五币小时样本的独立复算。",
+    "en": "Follow a Binance spot–perpetual trade from five-minute data through a strategy callback and paired execution into the replay ledger. The replication directory independently reproduces the five-asset hourly paper."
+  },
+  "paths": {
+    ".gitignore": {
+      "zh": "让月度缓存、回测结果和本地环境留在工作区，Git 跟踪可复算的输入与实现。",
+      "en": "Keeps downloaded caches, run directories and local environments out of version control."
+    },
+    "README.md": {
+      "zh": "从源码读本、回放演示和课程配置进入项目，提供启动命令与研究文档入口。",
+      "en": "Routes readers to the source map, replay demo, course commands and research documents."
+    },
+    "configs/": {
+      "zh": "命令行将这些 JSON 交给 runner.run，决定窗口、币种、插件和两腿成本。",
+      "en": "The CLI passes these JSON files to runner.run to select the window, symbols, plug-in and costs."
+    },
+    "configs/course.json": {
+      "zh": "用四币 5 分钟行情和空仓插件运行课程区间，截止 2025 年 11 月 1 日零点前。",
+      "en": "Runs the four-symbol course window with the flat plug-in and an exclusive November 1, 2025 end."
+    },
+    "configs/demo.json": {
+      "zh": "从仓库内读取两天真实行情，以定时指令生成可手动核对的成交。",
+      "en": "Uses two days of bundled market data and scheduled targets to generate inspectable fills."
+    },
+    "cryptolab/": {
+      "zh": "课程用的 5 分钟系统。从归档读取数据，逐币对推进同一市场时钟，将决定、成交和绩效交给回放与报告。",
+      "en": "The course system aligns five-minute archives and advances all pairs on one clock, recording decisions, trades and performance for replay."
+    },
+    "cryptolab/__init__.py": {
+      "zh": "将 cryptolab 标识为 Python 包，命令入口在同目录的 __main__.py。",
+      "en": "Marks cryptolab as a Python package. Its command-line entry is in __main__.py."
+    },
+    "cryptolab/__main__.py": {
+      "zh": "main 把 fetch、run、demo、view 分送到下载、回测与只读回放服务。",
+      "en": "main dispatches fetch, run, demo and view to data acquisition, simulation and the read-only replay server."
+    },
+    "cryptolab/data.py": {
+      "zh": "prepare_month 验证归档 SHA256，load 将两腿和资金费排在同一 UTC 网格，缺失报价会报告首个缺口。",
+      "en": "prepare_month verifies archive checksums. load aligns quotes and funding on a UTC grid and reports the first missing candle."
+    },
+    "cryptolab/engine.py": {
+      "zh": "replay 驱动市场时钟，InstrumentReplay 调用策略，Account 处理双腿成交、资金费与平仓净损益。",
+      "en": "replay advances market time, InstrumentReplay calls each rule, and Account records paired fills, funding and realized net P&L."
+    },
+    "cryptolab/events.py": {
+      "zh": "EventEngine 依市场时间同步分发信号、成交和结算。journal 将事件字段写入 SQLite 供回放读取。",
+      "en": "EventEngine dispatches signals, fills and settlements in market-time order. journal persists their fields for replay."
+    },
+    "cryptolab/report.py": {
+      "zh": "export 从 bars 与 trades 重建组合权益，核对净损益，再输出 HTML、CSV、净值图和 JSON。",
+      "en": "export rebuilds portfolio equity from bars and trades, reconciles net P&L and writes HTML, CSV, a chart and JSON."
+    },
+    "cryptolab/runner.py": {
+      "zh": "run 校验配置、载入插件、为每个币对实例化策略，在临时目录完成账本和报告后发布整次运行。",
+      "en": "run validates the config, creates one rule instance per symbol, and publishes the staged ledger and report together."
+    },
+    "cryptolab/server.py": {
+      "zh": "query 按币对与时间窗口查 K 线、决策和逐笔交易。serve 在本机提供只读页面和下载。",
+      "en": "query returns candles, decisions or individual trades for a symbol. serve exposes the read-only local viewer and downloads."
+    },
+    "cryptolab/strategy.py": {
+      "zh": "Context 提供两腿已收盘行情、当前仓位与最近结算费率，Decision 带回目标方向、理由和指标。",
+      "en": "Context exposes closed paired candles, position and the last settled rate. Decision returns a target, reason and indicator snapshot."
+    },
+    "cryptolab/web/": {
+      "zh": "浏览器从本地 API 分页取行情，图表和明细共用币对、时间戳与交易编号。",
+      "en": "The browser pages through the local API and connects charts and execution detail by symbol, timestamp and trade ID."
+    },
+    "cryptolab/web/app.js": {
+      "zh": "showRange 装载可见行情，selectBar 解释该根决策，selectTrade 拼接开平仓、费用和资金费。",
+      "en": "showRange loads the visible window, selectBar explains one decision and selectTrade retrieves fills, fees and funding."
+    },
+    "cryptolab/web/index.html": {
+      "zh": "回放页的 DOM 入口，放置行情图、检查器与交易明细并加载本地 JavaScript。",
+      "en": "The replay DOM hosts the chart, inspector and trade table and loads the bundled scripts."
+    },
+    "cryptolab/web/style.css": {
+      "zh": "控制回放页桌面双栏和窄屏布局，让同一笔交易的图与明细可以对照。",
+      "en": "Styles the chart and inspector for desktop and narrow screens."
+    },
+    "cryptolab/web/vendor/": {
+      "zh": "随回放分发的图表运行库与授权文本，使离线浏览器可以渲染行情。",
+      "en": "Bundles the renderer and legal notices so the browser can draw candles offline."
+    },
+    "cryptolab/web/vendor/LICENSE": {
+      "zh": "随内置 TradingView 图表库分发的 Apache 2.0 许可正文。",
+      "en": "Apache 2.0 license distributed with the embedded TradingView library."
+    },
+    "cryptolab/web/vendor/NOTICE": {
+      "zh": "保留 Lightweight Charts 的版权署名和 TradingView 链接。",
+      "en": "Preserves the Lightweight Charts attribution and TradingView link."
+    },
+    "cryptolab/web/vendor/lightweight-charts.js": {
+      "zh": "回放前端调用此内置发行版绘制蜡烛图、成交量和买卖标记。",
+      "en": "The replay client uses this bundled distribution to draw candles, volume and execution markers."
+    },
+    "data/": {
+      "zh": "课程数据选型的资料目录，记录币安历史归档的类型、覆盖和压缩体积。",
+      "en": "Research notes on Binance archive types, availability and compressed sizes."
+    },
+    "data/Binance数据类型及体积统计.md": {
+      "zh": "按现货和 U 本位永续统计四币在 2024–2025 年的归档数量与体积，供下载前选型。",
+      "en": "Compares archive counts and sizes for four spot and USDⓈ-M pairs in 2024–2025."
+    },
+    "docs/": {
+      "zh": "团队文档入口，聚合课程计划、研究笔记、复现报告和可离线阅读的源码读本。",
+      "en": "The team's document hub for plans, research notes, replication results and the offline source reader."
+    },
+    "docs/README.md": {
+      "zh": "按读者的问题索引研究和工程文档，并给出从当前源码重建读本的命令。",
+      "en": "Indexes research and engineering documents by reader question and gives the command to rebuild the reader."
+    },
+    "docs/figures/": {
+      "zh": "为 README 提供交互实录，为论文复现报告提供与账本和统计表对应的六幅配图。",
+      "en": "Provides recorded UI walkthroughs for the README and six result figures for the replication report."
+    },
+    "docs/figures/btc-equity.png": {
+      "zh": "对照 BTC 固定与滚动阈值策略的净值及小时回撤。",
+      "en": "Compares BTC equity paths and drawdowns for fixed and rolling thresholds."
+    },
+    "docs/figures/btc-thresholds.png": {
+      "zh": "展示附录 C 的逐月 BTC 开平仓阈值，并叠加理论开仓上界。",
+      "en": "Plots monthly BTC entry and exit thresholds against the theoretical entry bound."
+    },
+    "docs/figures/btc-trade.png": {
+      "zh": "跟踪论文样本内一笔 49 小时 BTC 交易的信号、价差、资金费和佣金。",
+      "en": "Traces the signal, spread, funding and fees of a 49-hour BTC trade in the paper sample."
+    },
+    "docs/figures/btc-years.png": {
+      "zh": "把 BTC 分年收益与波动率的原文值、复现值并列显示。",
+      "en": "Places published and replicated annual BTC returns and volatility side by side."
+    },
+    "docs/figures/pnl-components.png": {
+      "zh": "比较五币在零费率与高费率档的价格、资金费、佣金贡献。",
+      "en": "Compares price, funding and fee contributions for five assets at two fee tiers."
+    },
+    "docs/figures/pricing.png": {
+      "zh": "把日均定价偏离的七日均线与五币偏离的相关矩阵放在同图。",
+      "en": "Pairs seven-day moving averages of daily pricing deviations with their cross-asset correlations."
+    },
+    "docs/figures/replay.gif": {
+      "zh": "展示一笔演示交易怎样从图上信号进入两腿成交及净损益明细。",
+      "en": "Shows how a demo signal leads to paired fills and trade-level P&L in the replay UI."
+    },
+    "docs/加密货币期现套利研究计划.md": {
+      "zh": "给出课程样本、成本对照、回测与后续实盘的先后关系，文末附作业原题。",
+      "en": "Defines the course sample, cost scenarios and research sequence and preserves the assignment text."
+    },
+    "docs/回测框架指南.md": {
+      "zh": "面向策略作者说明配置、事件顺序、成交假设、报告字段和回放操作。",
+      "en": "Explains configuration, event order, execution assumptions, report fields and replay controls for rule authors."
+    },
+    "docs/示例回测报告.html": {
+      "zh": "可独立打开的课程引擎演示输出，内嵌净值图、成交与权益 CSV。",
+      "en": "Standalone demo report from the course engine with embedded equity chart and downloadable ledgers."
+    },
+    "docs/策略构建思路及文献梳理.md": {
+      "zh": "围绕永续定价主论文和相关研究解释价差、资金费与交易成本的来源。",
+      "en": "Reviews the primary perpetual-pricing paper and related work on spreads, funding and trading costs."
+    },
+    "docs/论文复现报告.md": {
+      "zh": "按原文表图对照五币小时回测，讨论风险差异、滚动选参与收益归因。",
+      "en": "Compares the five-asset hourly replication with the paper, including risk differences, rolling selection and attribution."
+    },
+    "docs/论文复现报告.pdf": {
+      "zh": "适合直接分享的七页复现报告，六幅图已内嵌。",
+      "en": "Shareable seven-page replication report with six embedded figures."
+    },
+    "docs/项目体验设计参考.md": {
+      "zh": "记录 GitHub 项目的上手示例、真实动图和按任务组织文档在本项目的用法。",
+      "en": "Documents how onboarding examples, real recordings and task-based navigation informed this project."
+    },
+    "examples/": {
+      "zh": "存放可接入 runner 的策略模板、定时演示插件及配套的真实行情切片。",
+      "en": "Provides plug-ins for the runner and paired market data for the offline demo."
+    },
+    "examples/flat.py": {
+      "zh": "课程配置使用的空仓基线。每次回调返回目标 0，并在账本中留下理由。",
+      "en": "The course baseline returns a zero target and records a reason on every bar."
+    },
+    "examples/market/": {
+      "zh": "随库分发 2024 年 12 月前两天的四币样本，让 demo 可脱网启动。",
+      "en": "Bundles the first two days of December 2024 for four symbols so the demo can run offline."
+    },
+    "examples/market/BTCUSDT/": {
+      "zh": "BTCUSDT 的本地演示分区，demo 从中装载同一时刻的双腿报价。",
+      "en": "Local demo partition supplying synchronized BTCUSDT quotes."
+    },
+    "examples/market/BTCUSDT/2024-12.parquet": {
+      "zh": "BTCUSDT 的 576 根 5 分钟配对 K 线及结算字段，用于 12 月 1–2 日的离线演示。",
+      "en": "576 paired five-minute BTCUSDT bars and settlement fields for the December 1–2 offline demo."
+    },
+    "examples/market/ETHUSDT/": {
+      "zh": "ETHUSDT 的本地演示分区，demo 从中装载同一时刻的双腿报价。",
+      "en": "Local demo partition supplying synchronized ETHUSDT quotes."
+    },
+    "examples/market/ETHUSDT/2024-12.parquet": {
+      "zh": "ETHUSDT 的 576 根 5 分钟配对 K 线及结算字段，用于 12 月 1–2 日的离线演示。",
+      "en": "576 paired five-minute ETHUSDT bars and settlement fields for the December 1–2 offline demo."
+    },
+    "examples/market/SOLUSDT/": {
+      "zh": "SOLUSDT 的本地演示分区，demo 从中装载同一时刻的双腿报价。",
+      "en": "Local demo partition supplying synchronized SOLUSDT quotes."
+    },
+    "examples/market/SOLUSDT/2024-12.parquet": {
+      "zh": "SOLUSDT 的 576 根 5 分钟配对 K 线及结算字段，用于 12 月 1–2 日的离线演示。",
+      "en": "576 paired five-minute SOLUSDT bars and settlement fields for the December 1–2 offline demo."
+    },
+    "examples/market/XRPUSDT/": {
+      "zh": "XRPUSDT 的本地演示分区，demo 从中装载同一时刻的双腿报价。",
+      "en": "Local demo partition supplying synchronized XRPUSDT quotes."
+    },
+    "examples/market/XRPUSDT/2024-12.parquet": {
+      "zh": "XRPUSDT 的 576 根 5 分钟配对 K 线及结算字段，用于 12 月 1–2 日的离线演示。",
+      "en": "576 paired five-minute XRPUSDT bars and settlement fields for the December 1–2 offline demo."
+    },
+    "examples/replay_fixture.py": {
+      "zh": "用 K 线序号触发预定开平仓，并将观察到的基差记录为回放指标。",
+      "en": "Triggers scheduled targets by bar index and records the observed basis for replay."
+    },
+    "pyproject.toml": {
+      "zh": "声明课程回测包的 Python 版本、运行依赖和离线回放所需的静态资源。",
+      "en": "Declares the course package, Python requirements and static assets bundled with its replay server."
+    },
+    "replication/": {
+      "zh": "按论文五币小时样本独立复算理论界、固定阈值与滚动阈值，并逐格对照原文。",
+      "en": "Reproduces the paper's five-asset hourly theory and rolling rules and compares published table cells."
+    },
+    "replication/README.md": {
+      "zh": "记录论文复算命令、输入来源、收益计算口径和表图输出索引。",
+      "en": "Indexes reproduction commands, source data, return conventions and tables and figures."
+    },
+    "replication/check_btc_v6_inputs.py": {
+      "zh": "单独核对 BTC 的样本边界、套利偏离和费率阈值，方便先检查输入。",
+      "en": "Checks BTC sample boundaries, deviations and transaction-cost bounds before a full paper run."
+    },
+    "replication/comparison.py": {
+      "zh": "compare 解析英文 PDF 表格并与复现结果逐格匹配，输出 paper_comparison.csv。",
+      "en": "compare parses tables in the English PDF and matches them to reproduced values in paper_comparison.csv."
+    },
+    "replication/context_data.py": {
+      "zh": "从作者的矢量图提取市场背景曲线，供图册展示。",
+      "en": "Extracts market-context curves from the authors’ vector figures for the atlas."
+    },
+    "replication/engine.py": {
+      "zh": "论文专用小时引擎。signals 计算融资调整偏离，run 回放固定或滚动阈值，summary 按活跃小时年化。",
+      "en": "The paper's hourly engine computes financing-adjusted signals, replays fixed or rolling rules and annualizes using active hours."
+    },
+    "replication/estimates.py": {
+      "zh": "describe 汇总偏离和相关性，panel_fit 做日面板回归，weekly_alpha 估计三因子截距。",
+      "en": "Computes deviations and correlations, fits daily panel regressions and estimates weekly three-factor alpha."
+    },
+    "replication/figures.py": {
+      "zh": "plot 将原文图 1 至图 15 按顺序输出为复现图册，并保存 BTC 净值图。",
+      "en": "plot assembles the 15-figure replication atlas and saves the BTC equity figure."
+    },
+    "replication/inputs/": {
+      "zh": "五币小时面板与逐次结算配合 Aave、因子等外部序列，构成论文可复算输入。",
+      "en": "Hourly panels and settlements combine with rate and factor series for reproducible paper runs."
+    },
+    "replication/inputs/ADA.parquet": {
+      "zh": "ADA 小时现货与永续价格及资金费现金流，供论文的阈值回测使用。",
+      "en": "ADA hourly spot and perpetual prices and funding cash flows for the paper backtest."
+    },
+    "replication/inputs/ADA_prior_days.parquet": {
+      "zh": "ADA 样本前现货日线，为表 10 的 120 日市场特征提供历史窗口。",
+      "en": "ADA pre-sample daily spot prices for the 120-day regressors in Table 10."
+    },
+    "replication/inputs/ADA_settlements.parquet": {
+      "zh": "ADA 逐次结算率、标记价与取价来源，用来核对每笔资金费。",
+      "en": "ADA individual funding rates, marks and price sources for settlement checks."
+    },
+    "replication/inputs/BNB.parquet": {
+      "zh": "BNB 小时现货与永续价格及资金费现金流，供论文的阈值回测使用。",
+      "en": "BNB hourly spot and perpetual prices and funding cash flows for the paper backtest."
+    },
+    "replication/inputs/BNB_prior_days.parquet": {
+      "zh": "BNB 样本前现货日线，为表 10 的 120 日市场特征提供历史窗口。",
+      "en": "BNB pre-sample daily spot prices for the 120-day regressors in Table 10."
+    },
+    "replication/inputs/BNB_settlements.parquet": {
+      "zh": "BNB 逐次结算率、标记价与取价来源，用来核对每笔资金费。",
+      "en": "BNB individual funding rates, marks and price sources for settlement checks."
+    },
+    "replication/inputs/BTC.parquet": {
+      "zh": "BTC 小时现货与永续价格及资金费现金流，供论文的阈值回测使用。",
+      "en": "BTC hourly spot and perpetual prices and funding cash flows for the paper backtest."
+    },
+    "replication/inputs/BTC_prior_days.parquet": {
+      "zh": "BTC 样本前现货日线，为表 10 的 120 日市场特征提供历史窗口。",
+      "en": "BTC pre-sample daily spot prices for the 120-day regressors in Table 10."
+    },
+    "replication/inputs/BTC_settlements.parquet": {
+      "zh": "BTC 逐次结算率、标记价与取价来源，用来核对每笔资金费。",
+      "en": "BTC individual funding rates, marks and price sources for settlement checks."
+    },
+    "replication/inputs/DOGE.parquet": {
+      "zh": "DOGE 小时现货与永续价格及资金费现金流，供论文的阈值回测使用。",
+      "en": "DOGE hourly spot and perpetual prices and funding cash flows for the paper backtest."
+    },
+    "replication/inputs/DOGE_prior_days.parquet": {
+      "zh": "DOGE 样本前现货日线，为表 10 的 120 日市场特征提供历史窗口。",
+      "en": "DOGE pre-sample daily spot prices for the 120-day regressors in Table 10."
+    },
+    "replication/inputs/DOGE_settlements.parquet": {
+      "zh": "DOGE 逐次结算率、标记价与取价来源，用来核对每笔资金费。",
+      "en": "DOGE individual funding rates, marks and price sources for settlement checks."
+    },
+    "replication/inputs/ETH.parquet": {
+      "zh": "ETH 小时现货与永续价格及资金费现金流，供论文的阈值回测使用。",
+      "en": "ETH hourly spot and perpetual prices and funding cash flows for the paper backtest."
+    },
+    "replication/inputs/ETH_prior_days.parquet": {
+      "zh": "ETH 样本前现货日线，为表 10 的 120 日市场特征提供历史窗口。",
+      "en": "ETH pre-sample daily spot prices for the 120-day regressors in Table 10."
+    },
+    "replication/inputs/ETH_settlements.parquet": {
+      "zh": "ETH 逐次结算率、标记价与取价来源，用来核对每笔资金费。",
+      "en": "ETH individual funding rates, marks and price sources for settlement checks."
+    },
+    "replication/inputs/SHA256SUMS": {
+      "zh": "从 replication 目录运行 sha256sum 可据此逐项核验所附论文输入。",
+      "en": "Checksum manifest for verifying the bundled paper inputs from the replication directory."
+    },
+    "replication/inputs/aave_figure8.csv": {
+      "zh": "由图 8 还原的稳定币日存借利率，参与定价偏离的融资调整。",
+      "en": "Daily stablecoin supply and borrowing rates recovered from Figure 8 for financing adjustment."
+    },
+    "replication/inputs/ltw_weekly.csv": {
+      "zh": "用于估计策略周收益 Alpha 的市场、规模和动量因子。",
+      "en": "Market, size and momentum factors for weekly strategy alpha estimates."
+    },
+    "replication/inputs/market_context.csv": {
+      "zh": "封装原文市场背景图的时间序列，供重画市场概览。",
+      "en": "Stores source-figure time series for redrawing the market overview."
+    },
+    "replication/inputs/treasury_daily.csv": {
+      "zh": "脚注稳健性检验使用的美国短期无风险利率序列。",
+      "en": "US short-term risk-free series used in the alternative financing-rate check."
+    },
+    "replication/market_data.py": {
+      "zh": "从币安月度归档构造五币小时面板、逐次资金费及回归所需样本前行情。",
+      "en": "Builds five hourly Binance panels, settlement records and pre-sample prices for regressions."
+    },
+    "replication/paper_inputs.py": {
+      "zh": "从论文图 8 还原 Aave 利率并准备因子等外部序列，交给 run.py。",
+      "en": "Recovers Aave rates from Figure 8 and prepares external time series used by run.py."
+    },
+    "replication/report_figures.py": {
+      "zh": "读取已有复现统计表和账本，为中文报告绘制定价偏离、交易、净值和阈值等六幅图。",
+      "en": "Reads saved statistics and ledgers to draw the six Chinese report figures."
+    },
+    "replication/requirements.txt": {
+      "zh": "固定论文程序和测试使用的数值计算、绘图与 PDF 解析依赖版本。",
+      "en": "Pins numerical, plotting and PDF dependencies for the paper code and tests."
+    },
+    "replication/results/": {
+      "zh": "论文各规格的绩效表、逐小时账本、阈值、回归与可逐格核查的原文对照。",
+      "en": "Paper results include performance across specifications, hourly ledgers, thresholds, regressions and cell comparisons."
+    },
+    "replication/results/btc_equity.png": {
+      "zh": "由论文回测结果绘制 BTC 的固定与滚动规则曲线。",
+      "en": "BTC fixed-rule and rolling-rule curves from the paper run."
+    },
+    "replication/results/correlations.csv": {
+      "zh": "日均偏离、资金费率与各币现货收益的两两相关系数。",
+      "en": "Pairwise correlations of daily deviations, funding rates and spot returns."
+    },
+    "replication/results/daily.parquet": {
+      "zh": "生成相关矩阵、时间序列图与研究统计的日频面板。",
+      "en": "Daily panel supporting correlations, time-series plots and descriptive analysis."
+    },
+    "replication/results/deviations.csv": {
+      "zh": "原文表 4 对应的有符号与绝对定价偏离的分布和检验结果。",
+      "en": "Signed and absolute deviation statistics and tests for Table 4."
+    },
+    "replication/results/fees.csv": {
+      "zh": "保存原文四档现货与永续费率及对应的年化信号上下界。",
+      "en": "Four fee tiers and the corresponding annualized signal bounds."
+    },
+    "replication/results/figures.pdf": {
+      "zh": "按论文原序汇总全部 15 张图，供与英文 PDF 逐图查阅。",
+      "en": "Atlas of all 15 figures in paper order for comparison with the English PDF."
+    },
+    "replication/results/high_fee_ledger.parquet": {
+      "zh": "记录高费率双向固定与滚动策略的逐小时仓位及损益分项。",
+      "en": "Hourly positions and P&L components for the high-fee unrestricted fixed and rolling strategies."
+    },
+    "replication/results/monthly_thresholds.csv": {
+      "zh": "保留每段训练窗口和下月使用的开平仓参数，便于核对滚动选参。",
+      "en": "Records training windows and the entry and exit levels used in the following month."
+    },
+    "replication/results/panel_full_sample.csv": {
+      "zh": "完整币种日面板的回归系数、t 值和样本数，供比较样本裁剪的影响。",
+      "en": "Full-panel estimates, t-statistics and sample counts for checking sample-trimming effects."
+    },
+    "replication/results/panel_regression.csv": {
+      "zh": "原文表 10 匹配样本数的日面板回归输出。",
+      "en": "Daily panel estimates for the Table 10 specification matched to the paper's sample count."
+    },
+    "replication/results/paper_comparison.csv": {
+      "zh": "将 1,542 个原文单元格与复现值、差额按表号存放。",
+      "en": "Stores 1,542 published cells with recomputed estimates and differences, keyed by table."
+    },
+    "replication/results/performance.csv": {
+      "zh": "按币种、年份、费率和策略存放收益、风险、活跃时间及损益归因。",
+      "en": "Performance, risk, active time and P&L components by asset, year, fees and rule."
+    },
+    "replication/results/sample.csv": {
+      "zh": "比较论文日历小时数与两腿有报价的小时数，并记录结算次数。",
+      "en": "Compares paper calendar hours with paired observed bars and counts funding settlements."
+    },
+    "replication/results/sensitivity.csv": {
+      "zh": "比较成交时点、估值和融资假设改变后各币的绩效。",
+      "en": "Performance by asset under alternative execution, marking and financing assumptions."
+    },
+    "replication/run.py": {
+      "zh": "main 从输入面板循环五币、方向、费率和阈值规则，再调用 compare 与 plot。",
+      "en": "main iterates assets, directions, fees and rules, then calls the table comparison and figure builder."
+    },
+    "replication/test_replication.py": {
+      "zh": "用确定性案例核对论文引擎的结算次序、两腿记账与论文样本边界。",
+      "en": "Tests the paper engine's settlement order, accounting and published sample boundaries."
+    },
+    "replication/theory.py": {
+      "zh": "verify 核验论文现金流恒等式与理论界，funding_curve 给出资金费函数。",
+      "en": "verify checks cash-flow identities and pricing bounds, and funding_curve implements the funding function."
+    },
+    "tests/": {
+      "zh": "课程框架的回归用例，同时覆盖事件次序、插件契约与回放查询。",
+      "en": "Course-framework regression cases covering event order, plug-in contracts and replay queries."
+    },
+    "tests/test_framework.py": {
+      "zh": "用确定性价格与真实离线演示检查资金费归属、反手、最终清仓和报告账本一致性。",
+      "en": "Uses controlled prices and the offline demo to check funding ownership, reversals, terminal liquidation and reconciliation."
+    },
+    "文献/": {
+      "zh": "提供论文英文 PDF 和对应中文译本，供复现与课程研究核对。",
+      "en": "Holds the original paper and Chinese translation for replication and course research."
+    },
+    "文献/Fundamentals-of-Perpetual-Futures-v6.pdf": {
+      "zh": "复现以此版图表为参照，论文程序还从其中读取表格和矢量曲线。",
+      "en": "Reference version for the replication, including tables and vector curves read by the paper scripts."
+    },
+    "文献/永续合约基础-中文译本-v6.pdf": {
+      "zh": "v6 主论文的中文译本，供团队阅读定价模型与实证设计。",
+      "en": "Chinese translation of the v6 paper for reading the pricing model and empirical design."
+    },
+    "高频数据分析大作业题目.docx": {
+      "zh": "原始课程作业题目与交付要求，研究计划引用其中的加密货币套利题。",
+      "en": "Original course assignment and submission criteria, including the crypto-arbitrage question selected here."
+    },
+    "docs/figures/architecture.gif": {
+      "zh": "从实际源码读本录制，展示目录、模块数据流以及进入源码的位置。",
+      "en": "Recorded in the real reader to show the repository map, runtime relationships and source navigation."
+    }
+  }
+}

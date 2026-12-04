@@ -1,0 +1,297 @@
+{
+  "file": "cryptolab/engine.py",
+  "language": "python",
+  "note_zh": "replay 驱动市场时钟，InstrumentReplay 调用策略，Account 处理双腿成交、资金费与平仓净损益。",
+  "note_en": "replay advances market time, InstrumentReplay calls each rule, and Account records paired fills, funding and realized net P&L.",
+  "blocks": [
+    {
+      "start": 1,
+      "summary_zh": "回放中的三个时间尺度",
+      "summary_en": "Three views of market time",
+      "lines": [
+        {
+          "n": 13,
+          "end": 26,
+          "zh": "bars 的主键是币种与 K 线起点。events 还保存毫秒时刻；trades 同时记录信号所属 K 线和实际执行时刻，因此回放能从开仓箭头找到上根的理由。",
+          "en": "Bars use symbol and bar-open time as their key. Events also retain milliseconds, and trades retain both source candle and fill time so a marker can lead back to the earlier reason."
+        },
+        {
+          "n": 31,
+          "end": 42,
+          "zh": "现货和永续佣金分别配置，点差与滑点对两腿生效。如果两者之和达到 10,000 bp，卖出价可能降到零，在回放开始前拒绝这组参数。",
+          "en": "The legs have separate fees and share spread and slippage settings. Rejecting combined impact of 10,000 bp or more prevents nonpositive sell prices."
+        },
+        {
+          "n": 45,
+          "end": 53,
+          "zh": "目标必须是整数 −1、0、1，并随附文字理由。这样即使决定继续空仓，检查器也能解释这一根的选择。",
+          "en": "The target must be an integer in −1, 0, 1 and carry a reason. The inspector can therefore explain a decision to stay flat."
+        },
+        {
+          "n": 54,
+          "end": 59,
+          "zh": "指标快照只接受字符串键和标量值，序列化时也排除 NaN，回放 API 可直接把这些值交给浏览器。",
+          "en": "Only string keys and scalar indicators enter the snapshot. Rejecting NaN during serialization keeps it usable as browser JSON."
+        }
+      ],
+      "end": 61
+    },
+    {
+      "start": 62,
+      "summary_zh": "两腿共用一个交易编号",
+      "summary_en": "Paired fills share a trade ID",
+      "lines": [
+        {
+          "n": 63,
+          "end": 68,
+          "zh": "每个币对最初持有现金，方向为 0。trade 在开仓到平仓之间保存币数、参考价和损益累计。",
+          "en": "Each symbol starts in cash with side zero. The active trade retains size, reference prices and accumulated P&L until exit."
+        },
+        {
+          "n": 70,
+          "end": 77,
+          "zh": "按两腿参考价格之差估值。若持有 5 单位，现货上涨 4 而永续上涨 1，组合浮盈为 15，再与现金相加。",
+          "en": "Mark both legs against their entry references. With five units, a spot gain of four and a perpetual gain of one contribute fifteen to equity."
+        },
+        {
+          "n": 80,
+          "end": 98,
+          "zh": "开仓币数的分母是两条腿的价格之和。两腿各为 100、资金为 1,000、仓位比例为 1 时，得到 5 单位的现货和反向的 5 单位永续。",
+          "en": "Sizing divides capital by the sum of both prices. Two prices of 100 and fully allocated capital of 1,000 give five spot units and five opposite perpetual units."
+        },
+        {
+          "n": 99,
+          "end": 105,
+          "zh": "建仓先取得 SQLite 的交易 ID。平仓取原有币数的相反数，使开仓到平仓的成本都能归入这一笔。",
+          "en": "Entry obtains a SQLite trade ID. Exit uses the negative of the original quantity so costs at both ends belong to the same round trip."
+        },
+        {
+          "n": 106,
+          "end": 117,
+          "zh": "买价在参考价上方，卖价在下方。把价格偏移乘以有符号币数，两种方向的执行磨损都表现为正支出，连同各腿佣金扣现金。",
+          "en": "Buys clear above the reference and sells below it. Multiplying displacement by signed quantity makes execution drag positive on both sides and cash pays that cost plus commissions."
+        },
+        {
+          "n": 118,
+          "end": 136,
+          "zh": "事件保留每条腿的方向、币数、参考价、成交价和费用。浏览器只需一个交易 ID 就能并排展示它们。",
+          "en": "The event keeps each leg’s side, size, reference, fill price and fee. One trade ID retrieves the pair for the browser."
+        },
+        {
+          "n": 137,
+          "end": 144,
+          "zh": "平仓实现参考价差损益。资金费已在结算时记现金，佣金和滑点已在成交时扣除，此处用累计值汇总单笔净额。",
+          "en": "Closing realizes reference-price convergence. Funding was booked on settlement and execution costs on each fill, so accumulated components reconstruct the round-trip result here."
+        },
+        {
+          "n": 145,
+          "end": 165,
+          "zh": "收益率除以该子账户开仓前权益，持仓时间把毫秒差转为分钟。数据库更新完成后释放旧交易，再设置新的账户方向。",
+          "en": "Trade return uses pre-entry sleeve equity and duration converts milliseconds to minutes. The completed record is released before the account side is updated."
+        },
+        {
+          "n": 167,
+          "end": 181,
+          "zh": "按币数 × 标记价 × 实际费率计算资金费。多现货、空永续且费率为正时现金增加。空仓时照录结算事件，金额为零。",
+          "en": "Funding equals signed spot quantity times mark times rate. A positive rate credits the long-spot, short-perpetual position. Flat settlements remain observable with zero cash flow."
+        }
+      ],
+      "end": 182
+    },
+    {
+      "start": 183,
+      "summary_zh": "从一根收盘推进到下一根开盘",
+      "summary_en": "Carry a close decision to the next open",
+      "lines": [
+        {
+          "n": 184,
+          "end": 190,
+          "zh": "同一个币对只有一个待处理目标，以及一份上次结算的费率；各币的滚动状态独立。",
+          "en": "Each instrument carries one pending target and its most recent settled rate, independently of other symbols."
+        },
+        {
+          "n": 192,
+          "end": 203,
+          "zh": "下一根开盘取出 pending。已有方向先平，非零新目标再开，因此 +1 到 −1 的反手会得到两笔交易，各收双腿费用。",
+          "en": "The next open consumes the pending instruction. Close any existing position first, then enter a nonzero target. A reversal creates distinct round trips and pays fees on both pairs of fills."
+        },
+        {
+          "n": 205,
+          "end": 207,
+          "zh": "先让账户结算现金，再更新供下一次回调读取的历史费率。",
+          "en": "Book the cash settlement before updating the historical rate available to the next callback."
+        },
+        {
+          "n": 209,
+          "end": 221,
+          "zh": "只有做空现货才计借币成本。用本根现货开盘名义金额乘年率，再按 300 秒占一年的比例折算。",
+          "en": "Only a short spot leg incurs borrowing cost. Charge opening spot notional times the annual rate times the fraction of a year in this five-minute bar."
+        },
+        {
+          "n": 222,
+          "end": 237,
+          "zh": "在两腿收盘价上计算权益，组装 Context，再调用已经为该币种实例化的策略。此时传入的仓位仍是作决定前的仓位。",
+          "en": "Mark equity at both closes before calling this symbol’s rule with its Context. The position in that snapshot is the one held when the decision was made."
+        },
+        {
+          "n": 238,
+          "end": 248,
+          "zh": "只有目标变化才生成交易信号。普通收盘保存待执行项；最后一根记录 expired，因为样本内已没有下一次开盘。",
+          "en": "A target change emits a signal. An ordinary close stores it for the next open. A final-bar instruction expires because the sample has no following open."
+        },
+        {
+          "n": 249,
+          "end": 272,
+          "zh": "期末仍有头寸时按最后收盘价强制平仓。bars 同时保存回调所见方向和含最终成本的权益，便于核对末根。",
+          "en": "A remaining position closes at the final prices. The bar retains the callback's observed position and the final post-cost equity for inspection."
+        }
+      ],
+      "end": 274
+    },
+    {
+      "start": 275,
+      "summary_zh": "共用市场时钟",
+      "summary_en": "Advance one clock across symbols",
+      "lines": [
+        {
+          "n": 275,
+          "end": 297,
+          "zh": "要求各币的索引完全相同。四个币种平分初始资金，每个迭代器在同一刻各取一行。",
+          "en": "Require identical clock indices. Four symbols receive equal initial sleeves and their iterators each supply one observation per timestamp."
+        },
+        {
+          "n": 298,
+          "end": 310,
+          "zh": "在首根记录空仓启动。之后每一轮先收齐各币本根数据，再决定结算的先后。",
+          "en": "Record the initial flat state at the first bar, then gather all symbols’ observations before ordering funding for that interval."
+        },
+        {
+          "n": 311,
+          "end": 325,
+          "zh": "有结算才检查实际毫秒、费率和正标记价。精确命中开盘边界时，结算给进入这根 K 线前的仓位。",
+          "en": "For a settlement, validate milliseconds, rate and positive mark. An exact opening-boundary settlement belongs to the position carried into the bar."
+        },
+        {
+          "n": 326,
+          "end": 332,
+          "zh": "先执行所有币种开盘指令，再按毫秒排序处理根内结算，最后才依次调用收盘决策。相差 1 毫秒的资金费可能归不同仓位。",
+          "en": "Fill all opening instructions, process intrabar settlements ordered by milliseconds, then call each close. Moving a funding timestamp by one millisecond across the fill boundary can change its recipient."
+        },
+        {
+          "n": 333,
+          "end": 335,
+          "zh": "累计至少 1,000 条审计记录或到最后一根时批量写入 bars，末尾不足一批也会落盘。",
+          "en": "Insert accumulated bar records in batches of at least 1,000 and flush the final partial batch."
+        }
+      ],
+      "end": 335
+    }
+  ],
+  "symbols": [
+    {
+      "name": "Costs",
+      "start": 31,
+      "end": 42,
+      "zh": "为现货、永续及借币指定计费口径",
+      "en": "Defines the fee and borrowing assumptions for both legs"
+    },
+    {
+      "name": "Costs.__post_init__",
+      "start": 38,
+      "end": 42,
+      "zh": "在启动前检查成本取值和成交冲击上限",
+      "en": "Validates costs and the impact limit before replay"
+    },
+    {
+      "name": "valid",
+      "start": 45,
+      "end": 59,
+      "zh": "检查策略给出的方向、理由和指标",
+      "en": "Checks the direction, reason and indicators returned by a rule"
+    },
+    {
+      "name": "Account",
+      "start": 62,
+      "end": 180,
+      "zh": "维护单币双腿仓位、现金和逐笔账本",
+      "en": "Maintains one symbol’s paired position, cash and trade ledger"
+    },
+    {
+      "name": "Account.__init__",
+      "start": 63,
+      "end": 68,
+      "zh": "按分配资金建立空仓账户",
+      "en": "Starts a flat account with its allocated cash"
+    },
+    {
+      "name": "Account.event",
+      "start": 70,
+      "end": 71,
+      "zh": "为账本事件补上币种、时刻与来源信号",
+      "en": "Attaches the symbol, timestamps and signal to an account event"
+    },
+    {
+      "name": "Account.equity",
+      "start": 73,
+      "end": 77,
+      "zh": "用两腿的参考价计算浮动盈亏和当前权益",
+      "en": "Marks both legs at reference prices to compute current equity"
+    },
+    {
+      "name": "Account.fill",
+      "start": 79,
+      "end": 165,
+      "zh": "按相反方向成交两腿，扣费并在平仓时结算",
+      "en": "Fills opposite legs, deducts execution costs and settles the closed trade"
+    },
+    {
+      "name": "Account.fund",
+      "start": 167,
+      "end": 180,
+      "zh": "按仓位、资金费率和标记价记入现金",
+      "en": "Books funding cash flow from position size, rate and mark price"
+    },
+    {
+      "name": "InstrumentReplay",
+      "start": 183,
+      "end": 272,
+      "zh": "连接一个币种的策略、待执行指令与账户",
+      "en": "Connects one symbol’s rule, pending decision and account"
+    },
+    {
+      "name": "InstrumentReplay.__init__",
+      "start": 186,
+      "end": 190,
+      "zh": "为每个币种建立策略执行状态与账户",
+      "en": "Initializes per-symbol execution state and the trading account"
+    },
+    {
+      "name": "InstrumentReplay.on_open",
+      "start": 192,
+      "end": 203,
+      "zh": "在下一根开盘处理已排队的目标，反手时先平仓",
+      "en": "Executes a queued target at the next open, closing before reversing"
+    },
+    {
+      "name": "InstrumentReplay.on_funding",
+      "start": 205,
+      "end": 207,
+      "zh": "结算持仓资金费并更新最近可见的费率",
+      "en": "Settles funding and updates the last observable rate"
+    },
+    {
+      "name": "InstrumentReplay.on_close",
+      "start": 209,
+      "end": 272,
+      "zh": "构建收盘上下文，记录策略决定与期末状态",
+      "en": "Builds closed-bar context and records the decision and end-of-bar state"
+    },
+    {
+      "name": "replay",
+      "start": 275,
+      "end": 335,
+      "zh": "让所有品种共用市场时钟，排序开盘、结算和收盘事件",
+      "en": "Runs all symbols on one clock and orders open, funding and close events"
+    }
+  ]
+}
